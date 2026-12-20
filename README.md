@@ -56,6 +56,6 @@ python app.py
 
 ### 7. Start Chatting
 Open your favorite web browser (Chrome, Edge, Safari) and navigate to:
-👉 [http://127.0.0.1:8080](http://127.0.0.1:8080)
+👉 [http://127.0.0.1:7860](http://127.0.0.1:8080)
 
 *Note: All old boilerplate AWS, Docker, and deployment legacy artifacts have been cleanly removed to focus strictly on an optimized, fast offline RAG implementation.*
