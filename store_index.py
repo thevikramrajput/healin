@@ -28,7 +28,7 @@ pc = Pinecone(api_key=pinecone_api_key)
 
 
 
-index_name = "medical-chatbot-gemini"  # using 768 dimensions
+index_name = os.environ.get("PINECONE_INDEX_NAME", "medical-chatbot")  # 768 dimensions
 
 if not pc.has_index(index_name):
     pc.create_index(
