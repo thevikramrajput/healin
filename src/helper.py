@@ -51,10 +51,13 @@ def get_google_embeddings():
     google_api_key = os.environ.get("GOOGLE_API_KEY")
     if not google_api_key:
         raise ValueError("GOOGLE_API_KEY is not set in the environment variables.")
-    
+
+    # gemini-embedding-001 defaults to 3072 dims; the index is 768, so pin it.
+    model = os.environ.get("GEMINI_EMBED_MODEL", "models/gemini-embedding-001").strip()
     embeddings = GoogleGenerativeAIEmbeddings(
-        model="models/embedding-001", 
+        model=model,
         google_api_key=google_api_key,
+        output_dimensionality=768,
         transport="rest"
     )
     return embeddings

@@ -20,4 +20,4 @@ USER user
 
 EXPOSE 7860
 
-CMD ["sh", "-c", "gunicorn app:app --bind 0.0.0.0:${PORT} --workers 1 --threads 4 --worker-class gthread --timeout 300"]
+CMD ["sh", "-c", "python ingest.py & exec gunicorn app:app --bind 0.0.0.0:${PORT} --workers 1 --threads 4 --worker-class gthread --timeout 300"]
