@@ -32,7 +32,7 @@ BATCH = int(os.environ.get("INGEST_BATCH", "48"))
 CHUNK_SIZE = int(os.environ.get("INGEST_CHUNK_SIZE", "1000"))
 CHUNK_OVERLAP = int(os.environ.get("INGEST_CHUNK_OVERLAP", "100"))
 TIME_BUDGET = int(os.environ.get("INGEST_TIME_BUDGET_SECONDS", "0"))
-DIMENSION = 3072
+DIMENSION = 768
 
 
 def log(msg):
