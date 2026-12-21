@@ -28,7 +28,9 @@ PINECONE_API_KEY = os.environ.get("PINECONE_API_KEY", "").strip()
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 INDEX_NAME = os.environ.get("PINECONE_INDEX_NAME", "medical-chatbot").strip()
 DATA_DIR = os.environ.get("INGEST_DATA_DIR", "data/")
-BATCH = int(os.environ.get("INGEST_BATCH", "48"))
+BATCH = int(os.environ.get("INGEST_BATCH", "20"))
+PAUSE = float(os.environ.get("INGEST_PAUSE_SECONDS", "8"))
+RATE_LIMIT_SLEEP = int(os.environ.get("INGEST_RATE_LIMIT_SLEEP", "65"))
 CHUNK_SIZE = int(os.environ.get("INGEST_CHUNK_SIZE", "1000"))
 CHUNK_OVERLAP = int(os.environ.get("INGEST_CHUNK_OVERLAP", "100"))
 TIME_BUDGET = int(os.environ.get("INGEST_TIME_BUDGET_SECONDS", "0"))
@@ -105,19 +107,24 @@ def existing_ids(index, ids):
     return present
 
 
-def embed_with_retry(embeddings, texts, tries=3):
-    delay = 4
+def embed_with_retry(embeddings, texts, tries=8):
+    """Free-tier embedding quota is ~100 contents per minute; wait it out
+    instead of failing the run, so the index keeps filling in the background."""
     for attempt in range(1, tries + 1):
         try:
             return embeddings.embed_documents(texts)
         except Exception as exc:
             msg = str(exc)
             limited = any(k in msg.lower() for k in ("429", "quota", "rate", "resource_exhausted", "exhausted"))
-            if limited or attempt == tries:
+            if attempt == tries:
                 raise
-            log("embed attempt %d failed (%s: %s), retrying in %ds" % (attempt, type(exc).__name__, msg[:160], delay))
-            time.sleep(delay)
-            delay *= 2
+            if limited:
+                log("rate limited (attempt %d) - sleeping %ds before retrying" % (attempt, RATE_LIMIT_SLEEP))
+                time.sleep(RATE_LIMIT_SLEEP)
+            else:
+                delay = 4 * attempt
+                log("embed attempt %d failed (%s: %s), retrying in %ds" % (attempt, type(exc).__name__, msg[:160], delay))
+                time.sleep(delay)
 
 
 def main():
@@ -162,6 +169,7 @@ def main():
             continue
         done, skipped, failed = flush(index, embeddings, batch, done, skipped, failed)
         batch = []
+        time.sleep(PAUSE)
         if TIME_BUDGET and (time.time() - started) > TIME_BUDGET:
             log("time budget reached - stopping cleanly with a queryable partial index")
             break
