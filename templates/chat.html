@@ -15,6 +15,24 @@
     
     <!-- Custom CSS -->
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+
+    <style>
+        .demo-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 0 0 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .demo-note i { margin-top: 2px; }
+        .demo-note strong { color: #fde68a; font-weight: 600; }
+    </style>
 </head>
 <body>
     <div class="container-fluid h-100">
@@ -48,6 +66,10 @@
                     </div>
                     
                     <div class="card-footer">
+                        <p class="demo-note">
+                            <i class="fas fa-triangle-exclamation"></i>
+                            <span><strong>Educational portfolio demo, not medical advice.</strong> Please don't enter personal health details.</span>
+                        </p>
                         <form id="messageArea" class="input-group">
                             <input type="text" id="text" name="msg" placeholder="Ask a medical question..." autocomplete="off" class="form-control type_msg" required/>
                             <div class="input-group-append">
