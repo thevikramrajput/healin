@@ -1,5 +1,6 @@
 from flask import Flask, render_template, jsonify, request, Response, stream_with_context
 from dotenv import load_dotenv
+from src.safety import safety_reply
 import os
 import traceback
 
@@ -111,6 +112,12 @@ def chat():
 
     if not msg:
         return Response("Ask me a medical question.", mimetype="text/plain")
+
+    # Treatment, dosing and urgent-symptom questions are redirected before they
+    # ever reach the model: this demo must not answer them like a clinician.
+    redirect = safety_reply(msg)
+    if redirect:
+        return Response(redirect, mimetype="text/plain")
 
     try:
         chain = build_chain()
